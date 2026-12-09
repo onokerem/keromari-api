@@ -1,22 +1,12 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
-describe('AppController', () => {
-  let appController: AppController;
-
-  beforeEach(async () => {
-    const app: TestingModule = await Test.createTestingModule({
-      controllers: [AppController],
-      providers: [AppService],
-    }).compile();
-
-    appController = app.get<AppController>(AppController);
-  });
-
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
-    });
+describe('Content reads', () => {
+  it('exposes quote history independently of the latest quote', async () => {
+    const quotes = [{ text: 'latest' }, { text: 'older' }];
+    const service = { getQuoteHistory: jest.fn().mockResolvedValue(quotes), getLatestQuote: jest.fn().mockResolvedValue(quotes[0]) };
+    const controller = new AppController(service as unknown as AppService);
+    expect(await controller.getQuoteHistory()).toEqual(quotes);
+    expect(await controller.getQuote()).toEqual(quotes[0]);
   });
 });

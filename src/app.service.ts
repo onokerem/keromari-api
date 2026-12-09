@@ -17,6 +17,9 @@ export class AppService {
   async getLatestQuote() {
     return this.quoteModel.findOne().sort({ createdAt: -1 }).lean();
   }
+  async getQuoteHistory() {
+    return this.quoteModel.find().sort({ createdAt: -1, _id: -1 }).limit(100).lean();
+  }
   async createQuote(text: string) {
     return this.quoteModel.create({ text });
   }

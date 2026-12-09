@@ -9,6 +9,9 @@ export class AppController {
   @Get('quote')
   getQuote() { return this.appService.getLatestQuote(); }
 
+  @Get('quotes/history')
+  getQuoteHistory() { return this.appService.getQuoteHistory(); }
+
   @Post('quote')
   createQuote(@Body() body: { text: string }) { return this.appService.createQuote(body.text); }
 

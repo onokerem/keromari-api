@@ -1,29 +1,26 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import { AppController } from '../src/app.controller';
+import { AppService } from '../src/app.service';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
-
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
+describe('Public content routes', () => {
+  let app: INestApplication;
+  const quotes = [{ text: 'latest' }, { text: 'older' }];
+  beforeAll(async () => {
+    const module = await Test.createTestingModule({
+      controllers: [AppController],
+      providers: [{ provide: AppService, useValue: {
+        getQuoteHistory: () => quotes,
+        getLatestQuote: () => quotes[0],
+        getRecentSongs: () => [{ title: 'Song', artist: 'Artist', embed_url: '/media/song.mp3' }],
+      } }],
     }).compile();
-
-    app = moduleFixture.createNestApplication();
+    app = module.createNestApplication();
     await app.init();
   });
-
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
-  });
-
-  afterEach(async () => {
-    await app.close();
-  });
+  afterAll(async () => { await app.close(); });
+  it('returns both latest and older quotes', () => request(app.getHttpServer()).get('/quotes/history').expect(200).expect(quotes));
+  it('keeps the latest-quote contract', () => request(app.getHttpServer()).get('/quote').expect(200).expect(quotes[0]));
+  it('returns media URLs through song history', () => request(app.getHttpServer()).get('/songs/history').expect(200).expect([{ title: 'Song', artist: 'Artist', embed_url: '/media/song.mp3' }]));
 });

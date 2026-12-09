@@ -5,6 +5,7 @@ import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AudioStorageService } from './audio-storage.service';
 import { TelegramService } from './telegram.service';
 import { Quote, QuoteSchema } from './schemas/quote.schema';
 import { Song, SongSchema } from './schemas/song.schema';
@@ -43,6 +44,7 @@ import { WishItem, WishItemSchema } from './schemas/wish-item.schema';
   providers: [
     AppService,
     TelegramService,
+    AudioStorageService,
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
